@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Forum&family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Earthborn Art Deco Palette (1919–1939) */
+      /* Earthborn Art Deco Palette (1919-1939) */
       --ivory: #FAF6F0;
       --hopscotch: #F3F0E6;
       --ballet-shoe: #F7EFE2;
@@ -108,11 +108,16 @@
       white-space: nowrap;
       border: 1px solid var(--hidey-hole);
       cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
     }
 
     .btn-update:hover {
       background: var(--flower-pot);
       border-color: var(--flower-pot);
+    }
+
+    .btn-update:active {
+      transform: scale(0.98);
     }
 
     .controls {
@@ -131,6 +136,11 @@
       border-radius: 6px;
       overflow: hidden;
       align-items: center;
+      transition: border-color 180ms ease;
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--brass);
     }
 
     .search-wrap input {
@@ -161,6 +171,11 @@
       cursor: pointer;
       font-weight: 600;
       color: var(--hidey-hole);
+      transition: background-color 160ms ease;
+    }
+
+    .search-nav button:hover {
+      background: var(--ballet-shoe);
     }
 
     .view-switch {
@@ -180,6 +195,7 @@
       font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
     .view-switch button.active {
@@ -197,6 +213,7 @@
       font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease;
     }
 
     select:hover, .tool-btn:hover {
@@ -224,10 +241,79 @@
       font-family: inherit;
       font-size: 0.8rem;
       cursor: pointer;
+      transition: background-color 160ms ease;
     }
 
     .zoom-group button:hover {
       background: #EAE4D7;
+    }
+
+    /* Branch Color Strip */
+    .branch-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 9px 16px;
+      background: var(--ivory);
+      border-bottom: 1px solid var(--stone);
+      scrollbar-width: thin;
+    }
+
+    .branch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stone-dark);
+      background: var(--hopscotch);
+      color: var(--hidey-hole);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms ease;
+    }
+
+    .branch-chip:hover {
+      background: var(--ballet-shoe);
+      border-color: var(--chip-color, var(--brass));
+    }
+
+    .branch-chip.active {
+      background: var(--chip-color, var(--hidey-hole));
+      border-color: var(--chip-color, var(--hidey-hole));
+      color: var(--ivory);
+    }
+
+    .branch-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--chip-color, var(--brass));
+      flex-shrink: 0;
+    }
+
+    .branch-chip.active .branch-swatch {
+      background: var(--ivory);
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseSpotlight {
+      0% { box-shadow: 0 0 0 0 rgba(161, 86, 51, 0.35); }
+      70% { box-shadow: 0 0 0 8px rgba(161, 86, 51, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(161, 86, 51, 0); }
     }
 
     #viewport {
@@ -235,6 +321,10 @@
       overflow: auto;
       -webkit-overflow-scrolling: touch;
       padding: 20px 14px 80px;
+    }
+
+    .view-animate {
+      animation: cardReveal 220ms ease-out;
     }
 
     .status-msg {
@@ -250,14 +340,70 @@
       color: var(--hidey-hole);
     }
 
+    /* Art Deco Portrait Frame & Monogram Placeholder */
+    .deco-portrait {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ballet-shoe);
+      border: 1px solid var(--branch-color, var(--brass));
+      box-shadow: inset 0 0 0 2px var(--ivory), inset 0 0 0 3px var(--stone-dark);
+      overflow: hidden;
+    }
+
+    .deco-portrait::before,
+    .deco-portrait::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-color: var(--branch-color, var(--brass));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .deco-portrait::before {
+      top: 1px;
+      left: 1px;
+      border-top: 1.5px solid;
+      border-left: 1.5px solid;
+    }
+
+    .deco-portrait::after {
+      bottom: 1px;
+      right: 1px;
+      border-bottom: 1.5px solid;
+      border-right: 1.5px solid;
+    }
+
+    .deco-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .deco-monogram {
+      font-family: "Forum", Georgia, serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      color: var(--branch-color, var(--hidey-hole));
+      user-select: none;
+    }
+
     /* ================= OUTLINE VIEW ================= */
     .outline-wrap {
-      max-width: 700px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
     .outline-node {
       margin-top: 8px;
+      animation: cardReveal 200ms ease-out;
     }
 
     .outline-children {
@@ -271,35 +417,55 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--hopscotch);
+      background:
+        linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--branch-color, var(--brass)) 11%, var(--hopscotch)),
+          var(--hopscotch) 55%
+        );
       border-radius: 8px;
-      padding: 10px 12px;
-      border: 1px solid var(--stone);
+      padding: 9px 12px;
+      border: 1px solid color-mix(in srgb, var(--branch-color, var(--stone)) 38%, var(--stone));
       border-left: 5px solid var(--branch-color, var(--branch-default));
+      transition: transform 160ms ease, border-color 180ms ease;
+    }
+
+    .outline-card:hover {
+      transform: translateX(2px);
+      border-color: var(--branch-color, var(--brass));
     }
 
     .outline-card.highlight {
       background: var(--ballet-shoe);
       outline: 2px solid var(--flower-pot);
+      animation: pulseSpotlight 900ms ease-out;
     }
 
     .outline-people {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
       flex: 1;
       min-width: 0;
     }
 
     .o-person {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       cursor: pointer;
-      padding: 2px 5px;
-      border-radius: 4px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background-color 160ms ease;
     }
 
     .o-person:hover {
-      background: rgba(158, 123, 60, 0.14);
+      background: color-mix(in srgb, var(--branch-color, var(--brass)) 14%, transparent);
+    }
+
+    .o-text {
+      display: inline;
     }
 
     .o-id {
@@ -323,9 +489,9 @@
     }
 
     .o-amp {
-      color: var(--brass);
+      color: var(--branch-color, var(--brass));
       font-family: "Forum", Georgia, serif;
-      font-size: 0.95rem;
+      font-size: 1rem;
       padding: 0 2px;
     }
 
@@ -341,12 +507,13 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
     }
 
     .o-toggle:hover {
-      background: var(--hidey-hole);
+      background: var(--branch-color, var(--hidey-hole));
       color: var(--ivory);
-      border-color: var(--hidey-hole);
+      border-color: var(--branch-color, var(--hidey-hole));
     }
 
     /* ================= CHART VIEW ================= */
@@ -362,6 +529,7 @@
       flex-direction: column;
       align-items: center;
       vertical-align: top;
+      animation: cardReveal 210ms ease-out;
     }
 
     .children-row {
@@ -369,6 +537,7 @@
       justify-content: center;
       position: relative;
       padding-top: 18px;
+      animation: cardReveal 220ms ease-out;
     }
 
     .children-row::before {
@@ -410,31 +579,46 @@
     .couple-box {
       display: inline-flex;
       align-items: stretch;
-      background: var(--hopscotch);
+      background:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--branch-color, var(--brass)) 10%, var(--hopscotch)),
+          var(--hopscotch) 70%
+        );
       border-radius: 7px;
-      border: 1px solid var(--stone);
+      border: 1px solid color-mix(in srgb, var(--branch-color, var(--stone)) 36%, var(--stone));
       border-top: 4px solid var(--branch-color, var(--branch-default));
       position: relative;
+      transition: transform 160ms ease, border-color 180ms ease;
+    }
+
+    .couple-box:hover {
+      transform: translateY(-1px);
+      border-color: var(--branch-color, var(--brass));
     }
 
     .couple-box.highlight {
       background: var(--ballet-shoe);
       outline: 2px solid var(--flower-pot);
+      animation: pulseSpotlight 900ms ease-out;
     }
 
     .person-cell {
-      padding: 7px 9px;
-      min-width: 108px;
-      max-width: 142px;
+      padding: 8px 9px;
+      min-width: 112px;
+      max-width: 146px;
       cursor: pointer;
       text-align: center;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
+      gap: 5px;
+      transition: background-color 160ms ease;
     }
 
     .person-cell:hover {
-      background: rgba(158, 123, 60, 0.12);
+      background: color-mix(in srgb, var(--branch-color, var(--brass)) 12%, transparent);
     }
 
     .spouse-connector {
@@ -442,7 +626,7 @@
       align-items: center;
       justify-content: center;
       padding: 0 4px;
-      background: var(--ballet-shoe);
+      background: color-mix(in srgb, var(--branch-color, var(--brass)) 8%, var(--ballet-shoe));
       border-left: 1px solid var(--stone);
       border-right: 1px solid var(--stone);
     }
@@ -452,12 +636,12 @@
       display: block;
       width: 10px;
       height: 1.5px;
-      background: var(--brass);
+      background: var(--branch-color, var(--brass));
     }
 
     @media (max-width: 767px) {
       .couple-box { flex-direction: column; }
-      .person-cell { min-width: 112px; max-width: 138px; padding: 6px 8px; }
+      .person-cell { min-width: 116px; max-width: 142px; padding: 7px 8px; }
       .spouse-connector {
         border-left: none;
         border-right: none;
@@ -488,7 +672,7 @@
     .person-nick {
       font-size: 0.72rem;
       color: var(--taupe);
-      margin-top: 2px;
+      line-height: 1.2;
       font-style: italic;
     }
 
@@ -508,35 +692,90 @@
       cursor: pointer;
       z-index: 5;
       line-height: 1.3;
+      transition: background-color 160ms ease, color 160ms ease;
     }
 
     .toggle-btn:hover {
-      background: var(--hidey-hole);
+      background: var(--branch-color, var(--hidey-hole));
       color: var(--ivory);
+      border-color: var(--branch-color, var(--hidey-hole));
     }
 
-    /* ================= MEMBER DETAIL MODAL ================= */
+    /* ================= MEMBER DETAIL DRAWER / MODAL ================= */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(66, 64, 62, 0.45);
+      background: rgba(66, 64, 62, 0.42);
       z-index: 50;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      opacity: 0;
+      transition: opacity 200ms ease;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
 
     .modal-card {
-      background: var(--ivory);
+      background:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--branch-color, var(--brass)) 14%, var(--ballet-shoe)),
+          var(--ivory) 36%
+        );
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       border-radius: 10px;
       padding: 20px;
-      border: 1px solid var(--stone-dark);
+      border: 1px solid color-mix(in srgb, var(--branch-color, var(--stone-dark)) 45%, var(--stone-dark));
       border-top: 5px solid var(--branch-color, var(--brass));
+      transform: translateY(10px) scale(0.985);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    @media (max-width: 600px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal-card {
+        max-width: 100%;
+        border-radius: 14px 14px 0 0;
+        border-bottom: none;
+        transform: translateY(100%);
+        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .modal-backdrop.open .modal-card {
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--branch-color, var(--stone)) 30%, var(--stone));
+    }
+
+    .modal-portrait {
+      width: 74px;
+      height: 74px;
+    }
+
+    .modal-portrait .deco-monogram {
+      font-size: 1.35rem;
     }
 
     .modal-card h2 {
@@ -544,43 +783,50 @@
       font-size: 1.38rem;
       font-weight: 400;
       color: var(--hidey-hole);
+      line-height: 1.15;
     }
 
     .modal-meta {
       font-size: 0.84rem;
       color: var(--taupe);
-      margin: 4px 0 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--stone);
+      margin-top: 4px;
     }
 
-    .rel-row { margin-bottom: 12px; font-size: 0.86rem; }
+    .rel-row {
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      animation: cardReveal 180ms ease-out;
+    }
 
     .rel-label {
       font-weight: 600;
-      color: var(--taupe);
+      color: var(--branch-color, var(--taupe));
       display: block;
-      font-size: 0.8rem;
-      margin-bottom: 3px;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
     }
 
     .rel-link {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       margin: 4px 6px 0 0;
       padding: 5px 10px;
       background: var(--hopscotch);
       color: var(--hidey-hole);
-      border: 1px solid var(--stone-dark);
+      border: 1px solid color-mix(in srgb, var(--rel-color, var(--stone-dark)) 55%, var(--stone-dark));
+      border-left: 3px solid var(--rel-color, var(--brass));
       border-radius: 6px;
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
+      transition: background-color 160ms ease, transform 140ms ease;
     }
 
     .rel-link:hover {
-      background: var(--ballet-shoe);
-      border-color: var(--brass);
+      background: color-mix(in srgb, var(--rel-color, var(--brass)) 14%, var(--ballet-shoe));
+      transform: translateY(-1px);
     }
 
     .modal-close {
@@ -595,6 +841,19 @@
       font-size: 0.86rem;
       font-weight: 500;
       cursor: pointer;
+      transition: background-color 180ms ease;
+    }
+
+    .modal-close:hover {
+      background: var(--branch-color, var(--flower-pot));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -639,6 +898,8 @@
   </div>
 </header>
 
+<div class="branch-strip" id="branchStrip" aria-label="Branches"></div>
+
 <div id="viewport">
   <div id="tree-stage">
     <div class="status-msg">Loading family tree…</div>
@@ -647,8 +908,13 @@
 
 <div class="modal-backdrop" id="modal">
   <div class="modal-card" id="modalCard">
-    <h2 id="mName"></h2>
-    <div class="modal-meta" id="mMeta"></div>
+    <div class="modal-header">
+      <div id="mPortraitWrap"></div>
+      <div>
+        <h2 id="mName"></h2>
+        <div class="modal-meta" id="mMeta"></div>
+      </div>
+    </div>
     <div id="mBody"></div>
     <button class="modal-close" id="mClose">Close</button>
   </div>
@@ -657,6 +923,7 @@
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQXHB14Gr8Vm-CaCXo-3tNBSC_4cDKNlY-tzZls0q7ePWRKd7wJbk1n38IqHHFf0WswXfkJdI3_3Oh/pub?gid=0&single=true&output=csv";
   const UPDATE_FORM_URL = "";
+  const PHOTO_BASE_PATH = "photos";
 
   // Earthborn Art Deco swatches + harmonized muted period tones for all 17 branches
   const BRANCH_PALETTE = [
@@ -687,6 +954,39 @@
       return BRANCH_PALETTE[idx];
     }
     return "#A15633";
+  }
+
+  function getInitials(name) {
+    const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function createPortraitFrame(member, extraClass = "") {
+    const color = getBranchColor(member.Branch);
+    const frame = document.createElement("span");
+    frame.className = `deco-portrait ${extraClass}`.trim();
+    frame.style.setProperty("--branch-color", color);
+
+    const mono = document.createElement("span");
+    mono.className = "deco-monogram";
+    mono.textContent = getInitials(member.Full_Name);
+    frame.appendChild(mono);
+
+    const img = document.createElement("img");
+    img.alt = member.Full_Name;
+    img.loading = "lazy";
+    img.src = `${PHOTO_BASE_PATH}/${encodeURIComponent(member.ID)}.jpg`;
+    img.onload = () => {
+      mono.remove();
+      frame.appendChild(img);
+    };
+    img.onerror = () => {
+      img.remove();
+    };
+
+    return frame;
   }
 
   let allMembers = [];
@@ -728,8 +1028,12 @@
       } else {
         if (ch === '"') { inQuotes = true; }
         else if (ch === ",") { row.push(cell.trim()); cell = ""; }
-        else if (ch === "\n" || (ch === "\r" && next === "\n")) {
-          if (ch === "\r") i++;
+        else if (ch === "
+" || (ch === "
+" && next === "
+")) {
+          if (ch === "
+") i++;
           row.push(cell.trim());
           if (row.some(v => v !== "")) rows.push(row);
           row = []; cell = "";
@@ -756,6 +1060,21 @@
     document.getElementById("zoomControls").style.display = viewMode === "chart" ? "inline-flex" : "none";
   }
 
+  function syncBranchControls(selectedValue) {
+    const select = document.getElementById("branchFilter");
+    select.value = selectedValue;
+    document.querySelectorAll(".branch-chip").forEach(chip => {
+      chip.classList.toggle("active", chip.dataset.branch === selectedValue);
+    });
+  }
+
+  function applyBranchSelection(selectedValue) {
+    syncBranchControls(selectedValue);
+    if (selectedValue === "ALL") collapseToGen2();
+    else collapsedIds.clear();
+    renderView();
+  }
+
   async function init() {
     syncModeButtons();
     const csvUrl = resolveSheetUrl(SHEET_CSV_URL);
@@ -779,7 +1098,7 @@
       const maxGen = Math.max(...allMembers.map(m => parseInt(m.Gen, 10) || 1));
       document.getElementById("stats").textContent = `${allMembers.length} members across ${maxGen} generations`;
 
-      populateBranchFilter();
+      populateBranchControls();
       collapseToGen2();
       renderView();
     } catch (err) {
@@ -787,14 +1106,32 @@
     }
   }
 
-  function populateBranchFilter() {
+  function populateBranchControls() {
     const select = document.getElementById("branchFilter");
+    const strip = document.getElementById("branchStrip");
     const branches = [...new Set(allMembers.map(m => m.Branch).filter(b => b && b !== "Root"))];
+
+    const allChip = document.createElement("button");
+    allChip.className = "branch-chip active";
+    allChip.dataset.branch = "ALL";
+    allChip.style.setProperty("--chip-color", "#42403E");
+    allChip.innerHTML = `<span class="branch-swatch"></span><span>All Branches</span>`;
+    allChip.onclick = () => applyBranchSelection("ALL");
+    strip.appendChild(allChip);
+
     branches.forEach(b => {
       const opt = document.createElement("option");
       opt.value = b;
       opt.textContent = `Branch ${b}`;
       select.appendChild(opt);
+
+      const chip = document.createElement("button");
+      chip.className = "branch-chip";
+      chip.dataset.branch = b;
+      chip.style.setProperty("--chip-color", getBranchColor(b));
+      chip.innerHTML = `<span class="branch-swatch"></span><span>${b}</span>`;
+      chip.onclick = () => applyBranchSelection(b);
+      strip.appendChild(chip);
     });
   }
 
@@ -828,6 +1165,10 @@
   function renderView() {
     const stage = document.getElementById("tree-stage");
     stage.innerHTML = "";
+    stage.classList.remove("view-animate");
+    void stage.offsetWidth;
+    stage.classList.add("view-animate");
+
     const roots = getRootMembers();
 
     if (!roots.length) {
@@ -862,6 +1203,7 @@
     const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
     const children = getChildrenOf(person, spouse);
     const isCollapsed = collapsedIds.has(person.ID);
+    const branchColor = getBranchColor(person.Branch);
 
     const node = document.createElement("div");
     node.className = "outline-node";
@@ -869,7 +1211,7 @@
     const card = document.createElement("div");
     card.className = "outline-card member-node";
     card.dataset.ids = [person.ID, spouse ? spouse.ID : ""].filter(Boolean).join(",");
-    card.style.setProperty("--branch-color", getBranchColor(person.Branch));
+    card.style.setProperty("--branch-color", branchColor);
 
     const peopleWrap = document.createElement("div");
     peopleWrap.className = "outline-people";
@@ -878,6 +1220,7 @@
     if (spouse) {
       const amp = document.createElement("span");
       amp.className = "o-amp";
+      amp.style.setProperty("--branch-color", branchColor);
       amp.textContent = "&";
       peopleWrap.appendChild(amp);
       peopleWrap.appendChild(createOutlinePerson(spouse));
@@ -888,6 +1231,7 @@
     if (children.length > 0) {
       const btn = document.createElement("button");
       btn.className = "o-toggle";
+      btn.style.setProperty("--branch-color", branchColor);
       btn.textContent = isCollapsed ? `+${children.length}` : "−";
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -914,7 +1258,14 @@
   function createOutlinePerson(m) {
     const el = document.createElement("span");
     el.className = "o-person";
-    el.innerHTML = `<span class="o-id">${m.ID}</span><span class="o-name">${m.Full_Name}</span>${m.Nickname ? `<span class="o-nick">"${m.Nickname}"</span>` : ""}`;
+    el.style.setProperty("--branch-color", getBranchColor(m.Branch));
+    el.appendChild(createPortraitFrame(m));
+
+    const textSpan = document.createElement("span");
+    textSpan.className = "o-text";
+    textSpan.innerHTML = `<span class="o-id">${m.ID}</span><span class="o-name">${m.Full_Name}</span>${m.Nickname ? `<span class="o-nick">"${m.Nickname}"</span>` : ""}`;
+    el.appendChild(textSpan);
+
     el.onclick = () => openModal(m);
     return el;
   }
@@ -924,6 +1275,7 @@
     const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
     const children = getChildrenOf(person, spouse);
     const isCollapsed = collapsedIds.has(person.ID);
+    const branchColor = getBranchColor(person.Branch);
 
     const unit = document.createElement("div");
     unit.className = "family-unit";
@@ -931,13 +1283,14 @@
     const coupleBox = document.createElement("div");
     coupleBox.className = "couple-box member-node";
     coupleBox.dataset.ids = [person.ID, spouse ? spouse.ID : ""].filter(Boolean).join(",");
-    coupleBox.style.setProperty("--branch-color", getBranchColor(person.Branch));
+    coupleBox.style.setProperty("--branch-color", branchColor);
 
     coupleBox.appendChild(createChartCell(person));
 
     if (spouse) {
       const div = document.createElement("div");
       div.className = "spouse-connector";
+      div.style.setProperty("--branch-color", branchColor);
       coupleBox.appendChild(div);
       coupleBox.appendChild(createChartCell(spouse));
     }
@@ -945,6 +1298,7 @@
     if (children.length > 0) {
       const toggle = document.createElement("button");
       toggle.className = "toggle-btn";
+      toggle.style.setProperty("--branch-color", branchColor);
       toggle.textContent = isCollapsed ? `+${children.length}` : "−";
       toggle.onclick = (e) => {
         e.stopPropagation();
@@ -976,17 +1330,30 @@
   function createChartCell(m) {
     const cell = document.createElement("div");
     cell.className = "person-cell";
-    cell.innerHTML = `
+    cell.style.setProperty("--branch-color", getBranchColor(m.Branch));
+    cell.appendChild(createPortraitFrame(m));
+
+    const info = document.createElement("div");
+    info.innerHTML = `
       <div class="person-line"><span class="person-id-inline">${m.ID}</span>${m.Full_Name}</div>
       ${m.Nickname ? `<div class="person-nick">"${m.Nickname}"</div>` : ""}
     `;
+    cell.appendChild(info);
+
     cell.onclick = () => openModal(m);
     return cell;
   }
 
   /* ---------- MODAL & SEARCH ---------- */
   function openModal(m) {
-    document.getElementById("modalCard").style.setProperty("--branch-color", getBranchColor(m.Branch));
+    const branchColor = getBranchColor(m.Branch);
+    const card = document.getElementById("modalCard");
+    card.style.setProperty("--branch-color", branchColor);
+
+    const portraitWrap = document.getElementById("mPortraitWrap");
+    portraitWrap.innerHTML = "";
+    portraitWrap.appendChild(createPortraitFrame(m, "modal-portrait"));
+
     document.getElementById("mName").textContent = m.Full_Name + (m.Nickname ? ` ("${m.Nickname}")` : "");
     document.getElementById("mMeta").textContent =
       m.Branch === "Root"
@@ -1001,10 +1368,13 @@
       if (!valid.length) return;
       const div = document.createElement("div");
       div.className = "rel-row";
+      div.style.setProperty("--branch-color", branchColor);
       div.innerHTML = `<span class="rel-label">${label}</span>`;
       valid.forEach(rel => {
+        const relColor = getBranchColor(rel.Branch);
         const btn = document.createElement("button");
         btn.className = "rel-link";
+        btn.style.setProperty("--rel-color", relColor);
         btn.textContent = `${rel.Full_Name} (${rel.ID})`;
         btn.onclick = () => openModal(rel);
         div.appendChild(btn);
@@ -1120,9 +1490,7 @@
   };
 
   document.getElementById("branchFilter").onchange = () => {
-    if (document.getElementById("branchFilter").value === "ALL") collapseToGen2();
-    else collapsedIds.clear();
-    renderView();
+    applyBranchSelection(document.getElementById("branchFilter").value);
   };
 
   document.getElementById("expandAllBtn").onclick = () => {
