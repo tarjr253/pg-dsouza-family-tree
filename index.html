@@ -1090,7 +1090,8 @@
     syncBranchControls(selectedValue);
     if (selectedValue === "ALL") collapseToGen2();
     else collapsedIds.clear();
-    renderView();
+    document.getElementById("viewport").scrollTop = 0;
+    renderView({ animateStage: true, centerChart: true });
   }
 
   async function init() {
@@ -1118,7 +1119,7 @@
 
       populateBranchControls();
       collapseToGen2();
-      renderView();
+      renderView({ animateStage: true, centerChart: true });
     } catch (err) {
       stage.innerHTML = `<div class="status-msg">Unable to load family records right now. Please refresh in a moment.</div>`;
     }
@@ -1180,12 +1181,22 @@
     return allMembers.filter(m => m.Branch === selectedBranch && m.Gen === "2" && (m.Father_ID || m.Mother_ID));
   }
 
-  function renderView() {
+  let hasCenteredInitialChart = false;
+
+  function renderView({ animateStage = false, centerChart = false, anchorEl = null } = {}) {
+    const vp = document.getElementById("viewport");
     const stage = document.getElementById("tree-stage");
+
+    const anchorRectBefore = anchorEl ? anchorEl.getBoundingClientRect() : null;
+    const prevScrollTop = vp.scrollTop;
+    const prevScrollLeft = vp.scrollLeft;
+
     stage.innerHTML = "";
-    stage.classList.remove("view-animate");
-    void stage.offsetWidth;
-    stage.classList.add("view-animate");
+    if (animateStage) {
+      stage.classList.remove("view-animate");
+      void stage.offsetWidth;
+      stage.classList.add("view-animate");
+    }
 
     const roots = getRootMembers();
 
@@ -1198,26 +1209,30 @@
       stage.style.zoom = 1;
       const wrap = document.createElement("div");
       wrap.className = "outline-wrap";
-      roots.forEach((r, idx) => wrap.appendChild(buildOutlineNode(r, idx)));
+      roots.forEach((r, idx) => wrap.appendChild(buildOutlineNode(r, idx, animateStage)));
       stage.appendChild(wrap);
     } else {
       stage.style.zoom = zoomLevel;
-      roots.forEach((r, idx) => stage.appendChild(buildChartUnit(r, idx)));
-      centerChartHorizontally();
+      roots.forEach((r, idx) => stage.appendChild(buildChartUnit(r, idx, animateStage)));
     }
-  }
 
-  function centerChartHorizontally() {
-    const vp = document.getElementById("viewport");
     requestAnimationFrame(() => {
-      if (vp.scrollWidth > vp.clientWidth) {
+      if (anchorEl && anchorEl.isConnected && anchorRectBefore) {
+        const anchorRectAfter = anchorEl.getBoundingClientRect();
+        vp.scrollTop += anchorRectAfter.top - anchorRectBefore.top;
+        vp.scrollLeft += anchorRectAfter.left - anchorRectBefore.left;
+      } else if (centerChart && viewMode === "chart" && vp.scrollWidth > vp.clientWidth) {
         vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+        vp.scrollTop = prevScrollTop;
+      } else {
+        vp.scrollTop = prevScrollTop;
+        vp.scrollLeft = prevScrollLeft;
       }
     });
   }
 
   /* ---------- OUTLINE VIEW BUILDER ---------- */
-  function buildOutlineNode(person, staggerIdx = 0) {
+  function buildOutlineNode(person, staggerIdx = 0, animateEntrance = true) {
     const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
     const children = getChildrenOf(person, spouse);
     const isCollapsed = collapsedIds.has(person.ID);
@@ -1225,7 +1240,11 @@
 
     const node = document.createElement("div");
     node.className = "outline-node";
-    node.style.animationDelay = `${Math.min(staggerIdx * 35, 280)}ms`;
+    if (animateEntrance) {
+      node.style.animationDelay = `${Math.min(staggerIdx * 35, 280)}ms`;
+    } else {
+      node.style.animation = "none";
+    }
 
     const card = document.createElement("div");
     card.className = "outline-card member-node";
@@ -1256,8 +1275,8 @@
         e.stopPropagation();
         if (collapsedIds.has(person.ID)) collapsedIds.delete(person.ID);
         else collapsedIds.add(person.ID);
-        renderView();
-        applySearchHighlight(false);
+        renderView({ animateStage: false, anchorEl: card });
+        applySearchHighlight(false, { animateStage: false });
       };
       card.appendChild(btn);
     }
@@ -1268,7 +1287,7 @@
       const kidsWrap = document.createElement("div");
       kidsWrap.className = "outline-children";
       kidsWrap.style.setProperty("--branch-color", branchColor);
-      children.forEach((c, idx) => kidsWrap.appendChild(buildOutlineNode(c, idx)));
+      children.forEach((c, idx) => kidsWrap.appendChild(buildOutlineNode(c, idx, animateEntrance)));
       node.appendChild(kidsWrap);
     }
 
@@ -1291,7 +1310,7 @@
   }
 
   /* ---------- CHART VIEW BUILDER ---------- */
-  function buildChartUnit(person, staggerIdx = 0) {
+  function buildChartUnit(person, staggerIdx = 0, animateEntrance = true) {
     const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
     const children = getChildrenOf(person, spouse);
     const isCollapsed = collapsedIds.has(person.ID);
@@ -1299,7 +1318,11 @@
 
     const unit = document.createElement("div");
     unit.className = "family-unit";
-    unit.style.animationDelay = `${Math.min(staggerIdx * 40, 320)}ms`;
+    if (animateEntrance) {
+      unit.style.animationDelay = `${Math.min(staggerIdx * 40, 320)}ms`;
+    } else {
+      unit.style.animation = "none";
+    }
 
     const coupleBox = document.createElement("div");
     coupleBox.className = "couple-box member-node";
@@ -1325,8 +1348,8 @@
         e.stopPropagation();
         if (collapsedIds.has(person.ID)) collapsedIds.delete(person.ID);
         else collapsedIds.add(person.ID);
-        renderView();
-        applySearchHighlight(false);
+        renderView({ animateStage: false, anchorEl: coupleBox });
+        applySearchHighlight(false, { animateStage: false });
       };
       coupleBox.appendChild(toggle);
     }
@@ -1336,11 +1359,15 @@
     if (children.length > 0 && !isCollapsed) {
       const row = document.createElement("div");
       row.className = "children-row";
-      row.style.animationDelay = `${Math.min(staggerIdx * 40 + 70, 360)}ms`;
+      if (animateEntrance) {
+        row.style.animationDelay = `${Math.min(staggerIdx * 40 + 70, 360)}ms`;
+      } else {
+        row.style.animation = "none";
+      }
       children.forEach((child, idx) => {
         const wrapper = document.createElement("div");
         wrapper.className = "child-branch";
-        wrapper.appendChild(buildChartUnit(child, idx));
+        wrapper.appendChild(buildChartUnit(child, idx, animateEntrance));
         row.appendChild(wrapper);
       });
       unit.appendChild(row);
@@ -1409,6 +1436,10 @@
     const spouse = m.Spouse_ID ? byId.get(m.Spouse_ID) : null;
     addRelSection("Children", getChildrenOf(m, spouse).map(c => c.ID));
 
+    const mBody = document.getElementById("mBody");
+    mBody.classList.remove("view-animate");
+    void mBody.offsetWidth;
+    mBody.classList.add("view-animate");
     document.getElementById("modal").classList.add("open");
   }
 
@@ -1430,7 +1461,7 @@
     }
   }
 
-  function applySearchHighlight(scrollToActive = true) {
+  function applySearchHighlight(scrollToActive = true, { animateStage = false } = {}) {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const nav = document.getElementById("searchNav");
     document.querySelectorAll(".member-node.highlight").forEach(el => el.classList.remove("highlight"));
@@ -1458,7 +1489,7 @@
     }
 
     matchedMembers.forEach(expandAncestorsOf);
-    renderView();
+    renderView({ animateStage });
 
     const matchedIds = new Set(matchedMembers.map(m => m.ID));
     searchMatches = [...document.querySelectorAll(".member-node")].filter(node =>
@@ -1498,17 +1529,19 @@
   };
 
   document.getElementById("outlineModeBtn").onclick = () => {
+    if (viewMode === "outline") return;
     viewMode = "outline";
     syncModeButtons();
-    renderView();
-    applySearchHighlight(false);
+    renderView({ animateStage: true });
+    applySearchHighlight(false, { animateStage: true });
   };
 
   document.getElementById("chartModeBtn").onclick = () => {
+    if (viewMode === "chart") return;
     viewMode = "chart";
     syncModeButtons();
-    renderView();
-    applySearchHighlight(false);
+    renderView({ animateStage: true, centerChart: true });
+    applySearchHighlight(false, { animateStage: true });
   };
 
   document.getElementById("branchFilter").onchange = () => {
@@ -1517,12 +1550,12 @@
 
   document.getElementById("expandAllBtn").onclick = () => {
     collapsedIds.clear();
-    renderView();
+    renderView({ animateStage: true });
   };
 
   document.getElementById("collapseBtn").onclick = () => {
     collapseToGen2();
-    renderView();
+    renderView({ animateStage: true });
   };
 
   function setZoom(val) {
