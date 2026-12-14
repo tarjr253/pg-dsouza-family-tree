@@ -32,7 +32,7 @@
     header {
       background: linear-gradient(135deg, var(--navy), var(--navy-light));
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-bottom: 3px solid var(--gold);
       position: sticky;
       top: 0;
@@ -44,19 +44,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .title-group h1 {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       letter-spacing: 0.04em;
       color: var(--gold);
       font-weight: 700;
     }
 
     .title-group p {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: #cbd5e1;
       margin-top: 2px;
     }
@@ -66,8 +65,8 @@
       color: var(--navy);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.8rem;
-      padding: 8px 12px;
+      font-size: 0.78rem;
+      padding: 7px 11px;
       border-radius: 8px;
       white-space: nowrap;
       border: none;
@@ -77,14 +76,14 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 7px;
+      margin-top: 9px;
       align-items: center;
     }
 
     .search-wrap {
       display: flex;
-      flex: 1 1 210px;
+      flex: 1 1 200px;
       background: #fff;
       border-radius: 8px;
       overflow: hidden;
@@ -93,8 +92,8 @@
 
     .search-wrap input {
       border: none;
-      padding: 8px 10px;
-      font-size: 0.88rem;
+      padding: 7px 10px;
+      font-size: 0.86rem;
       width: 100%;
       outline: none;
       color: var(--text);
@@ -106,7 +105,7 @@
       gap: 2px;
       padding-right: 4px;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .search-nav button {
@@ -119,13 +118,35 @@
       color: var(--navy);
     }
 
+    .view-switch {
+      display: inline-flex;
+      border: 1px solid rgba(201,164,92,0.55);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .view-switch button {
+      background: transparent;
+      color: #e2e8f0;
+      border: none;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-switch button.active {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
     select, .tool-btn {
       background: rgba(255,255,255,0.12);
       color: #fff;
       border: 1px solid rgba(201,164,92,0.45);
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.8rem;
+      padding: 6px 9px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
@@ -142,8 +163,8 @@
       background: rgba(255,255,255,0.12);
       color: #fff;
       border: none;
-      padding: 7px 9px;
-      font-size: 0.8rem;
+      padding: 6px 8px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
@@ -151,26 +172,117 @@
       flex: 1;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 28px 20px 80px;
-    }
-
-    #tree-stage {
-      display: inline-block;
-      min-width: 100%;
-      text-align: center;
-      transform-origin: top left;
+      padding: 18px 12px 80px;
     }
 
     .status-msg {
       max-width: 480px;
-      margin: 40px auto;
+      margin: 30px auto;
       background: #fff;
-      padding: 20px;
+      padding: 18px;
       border-radius: 12px;
       border-left: 4px solid var(--gold);
       text-align: left;
       line-height: 1.5;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* ================= OUTLINE VIEW (MOBILE-FIRST) ================= */
+    .outline-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .outline-node {
+      margin-top: 8px;
+    }
+
+    .outline-children {
+      margin-left: 14px;
+      padding-left: 12px;
+      border-left: 2px solid #d6cbb8;
+    }
+
+    .outline-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: 0 1px 5px rgba(15, 37, 55, 0.07);
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid var(--branch-color, var(--branch-default));
+    }
+
+    .outline-card.highlight {
+      outline: 2.5px solid #f59e0b;
+      background: #fffbeb;
+    }
+
+    .outline-people {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .o-person {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .o-person:hover { background: rgba(201,164,92,0.14); }
+
+    .o-id {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .o-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .o-nick {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-left: 4px;
+    }
+
+    .o-heart {
+      color: var(--gold);
+      font-size: 0.82rem;
+      padding: 0 2px;
+    }
+
+    .o-toggle {
+      background: var(--navy);
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ================= CHART VIEW (COMPACT PEDIGREE) ================= */
+    #tree-stage {
+      display: inline-block;
+      min-width: 100%;
+      text-align: center;
+      transform-origin: top left;
     }
 
     .family-unit {
@@ -184,7 +296,7 @@
       display: flex;
       justify-content: center;
       position: relative;
-      padding-top: 22px;
+      padding-top: 18px;
     }
 
     .children-row::before {
@@ -193,13 +305,13 @@
       top: 0;
       left: 50%;
       width: 2px;
-      height: 22px;
+      height: 18px;
       background: var(--line);
     }
 
     .child-branch {
       position: relative;
-      padding: 22px 8px 0;
+      padding: 18px 5px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -211,13 +323,12 @@
       position: absolute;
       top: 0;
       width: 50%;
-      height: 22px;
+      height: 18px;
       border-top: 2px solid var(--line);
     }
 
     .child-branch::before { right: 50%; }
     .child-branch::after { left: 50%; border-left: 2px solid var(--line); }
-
     .child-branch:first-child::before { border-top: none; }
     .child-branch:last-child::after { border-top: none; }
     .child-branch:only-child::before,
@@ -228,12 +339,11 @@
       display: inline-flex;
       align-items: stretch;
       background: var(--card-bg);
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(15, 37, 55, 0.08);
+      border-radius: 9px;
+      box-shadow: 0 2px 7px rgba(15, 37, 55, 0.08);
       border: 1.5px solid #e2e8f0;
       border-top: 4px solid var(--branch-color, var(--branch-default));
       position: relative;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .couple-box.highlight {
@@ -243,9 +353,9 @@
     }
 
     .person-cell {
-      padding: 8px 11px;
-      min-width: 112px;
-      max-width: 148px;
+      padding: 6px 8px;
+      min-width: 96px;
+      max-width: 126px;
       cursor: pointer;
       text-align: center;
       display: flex;
@@ -258,33 +368,46 @@
     .spouse-divider {
       display: flex;
       align-items: center;
+      justify-content: center;
       color: var(--gold);
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       padding: 0 2px;
       border-left: 1px dashed #e2e8f0;
       border-right: 1px dashed #e2e8f0;
       background: #fcfaf6;
     }
 
+    @media (max-width: 767px) {
+      .couple-box { flex-direction: column; }
+      .person-cell { min-width: 108px; max-width: 132px; padding: 5px 7px; }
+      .spouse-divider {
+        border-left: none;
+        border-right: none;
+        border-top: 1px dashed #e2e8f0;
+        border-bottom: 1px dashed #e2e8f0;
+        padding: 1px 0;
+        font-size: 0.62rem;
+      }
+    }
+
     .id-badge {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.03em;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .person-name {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--navy);
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .person-nick {
-      font-size: 0.7rem;
+      font-size: 0.67rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 1px;
       font-style: italic;
     }
 
@@ -297,14 +420,15 @@
       color: var(--gold);
       border: 1.5px solid var(--gold);
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      padding: 1px 8px;
+      padding: 1px 7px;
       cursor: pointer;
       z-index: 5;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
+    /* ================= MEMBER DETAIL MODAL ================= */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -328,10 +452,10 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.25);
     }
 
-    .modal-card h2 { font-size: 1.1rem; color: var(--navy); }
-    .modal-meta { font-size: 0.8rem; color: var(--muted); margin: 4px 0 14px; }
-    .rel-row { margin-bottom: 10px; font-size: 0.86rem; }
-    .rel-label { font-weight: 700; color: var(--navy); display: block; font-size: 0.75rem; text-transform: uppercase; }
+    .modal-card h2 { font-size: 1.08rem; color: var(--navy); }
+    .modal-meta { font-size: 0.78rem; color: var(--muted); margin: 4px 0 14px; }
+    .rel-row { margin-bottom: 10px; font-size: 0.85rem; }
+    .rel-label { font-weight: 700; color: var(--navy); display: block; font-size: 0.72rem; text-transform: uppercase; }
     .rel-link {
       display: inline-block;
       margin: 4px 6px 0 0;
@@ -339,7 +463,6 @@
       background: var(--gold-soft);
       color: var(--navy);
       border-radius: 6px;
-      text-decoration: none;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
@@ -371,7 +494,7 @@
 
   <div class="controls">
     <div class="search-wrap">
-      <input type="search" id="searchInput" placeholder="Search name, nickname, or ID…" />
+      <input type="search" id="searchInput" placeholder="Search name, nickname, or ID (e.g. 1.1.2)…" />
       <div class="search-nav" id="searchNav" style="display:none;">
         <span id="matchCount">0/0</span>
         <button id="prevMatch" title="Previous">‹</button>
@@ -379,14 +502,19 @@
       </div>
     </div>
 
+    <div class="view-switch">
+      <button id="outlineModeBtn">Outline</button>
+      <button id="chartModeBtn">Chart</button>
+    </div>
+
     <select id="branchFilter">
       <option value="ALL">All Branches</option>
     </select>
 
     <button class="tool-btn" id="expandAllBtn">Expand All</button>
-    <button class="tool-btn" id="collapseBtn">Gen 1–3</button>
+    <button class="tool-btn" id="collapseBtn">Gen 1–2</button>
 
-    <div class="zoom-group">
+    <div class="zoom-group" id="zoomControls">
       <button id="zoomOut">−</button>
       <button id="zoomReset">100%</button>
       <button id="zoomIn">+</button>
@@ -411,34 +539,29 @@
 
 <script>
   // =========================================================================
-  // 1. PASTE YOUR PUBLISHED GOOGLE SHEET CSV URL BELOW
+  // 1. LIVE GOOGLE SHEET CSV URL
   // =========================================================================
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQXHB14Gr8Vm-CaCXo-3tNBSC_4cDKNlY-tzZls0q7ePWRKd7wJbk1n38IqHHFf0WswXfkJdI3_3Oh/pub?gid=0&single=true&output=csv";
 
-  // 2. PASTE YOUR GOOGLE FORM URL BELOW (we will set this up in the next step)
+  // 2. PASTE YOUR GOOGLE FORM URL BELOW (once created)
   const UPDATE_FORM_URL = "";
   // =========================================================================
 
-  const BRANCH_COLORS = {
-    "Root": "#0f2537",
-    "I - Matilda": "#8b3a1e",
-    "II - Victor": "#1d4ed8",
-    "III - Gerald": "#047857",
-    "IV - Mary": "#7c3aed",
-    "V - Muriel": "#b45309",
-    "VI - Terence": "#be123c",
-    "VII - Irene": "#0f766e",
-    "VIII - Octavia": "#4338ca",
-    "IX - Xavier": "#9a3412",
-    "X - Augustine": "#15803d",
-    "XI - Anthony": "#6d28d9",
-    "XII - Joseph": "#0369a1",
-    "XIII - Alphonse": "#a21caf",
-    "XIV - Corinne": "#c2410c",
-    "XV - Noel": "#1e40af",
-    "XVI - Louise": "#86198f",
-    "XVII - Blanche": "#374151"
-  };
+  const BRANCH_PALETTE = [
+    "#8b3a1e", "#1d4ed8", "#047857", "#7c3aed", "#b45309", "#be123c",
+    "#0f766e", "#4338ca", "#9a3412", "#15803d", "#6d28d9", "#0369a1",
+    "#a21caf", "#c2410c", "#1e40af", "#86198f", "#374151"
+  ];
+
+  function getBranchColor(branchName) {
+    if (!branchName || branchName === "Root") return "#0f2537";
+    const numMatch = branchName.match(/^(\d+)\s*-/);
+    if (numMatch) {
+      const idx = (parseInt(numMatch[1], 10) - 1) % BRANCH_PALETTE.length;
+      return BRANCH_PALETTE[idx];
+    }
+    return "#8b3a1e";
+  }
 
   let allMembers = [];
   let byId = new Map();
@@ -446,6 +569,7 @@
   let searchMatches = [];
   let activeMatchIdx = 0;
   let zoomLevel = 1;
+  let viewMode = window.innerWidth < 768 ? "outline" : "chart";
 
   document.getElementById("updateBtn").addEventListener("click", () => {
     if (UPDATE_FORM_URL) {
@@ -493,7 +617,21 @@
     return rows;
   }
 
+  function collapseToGen2() {
+    collapsedIds.clear();
+    allMembers.forEach(m => {
+      if ((parseInt(m.Gen, 10) || 1) >= 2) collapsedIds.add(m.ID);
+    });
+  }
+
+  function syncModeButtons() {
+    document.getElementById("outlineModeBtn").classList.toggle("active", viewMode === "outline");
+    document.getElementById("chartModeBtn").classList.toggle("active", viewMode === "chart");
+    document.getElementById("zoomControls").style.display = viewMode === "chart" ? "inline-flex" : "none";
+  }
+
   async function init() {
+    syncModeButtons();
     const csvUrl = resolveSheetUrl(SHEET_CSV_URL);
     const stage = document.getElementById("tree-stage");
 
@@ -521,7 +659,8 @@
       document.getElementById("stats").textContent = `${allMembers.length} Members · ${maxGen} Generations`;
 
       populateBranchFilter();
-      renderTree();
+      collapseToGen2();
+      renderView();
     } catch (err) {
       stage.innerHTML = `<div class="status-msg"><strong>Could not load Google Sheet</strong><br>Make sure you used <em>File → Share → Publish to web → Members → CSV</em>.<br><small>${err.message}</small></div>`;
     }
@@ -547,39 +686,120 @@
     );
   }
 
-  function renderTree() {
-    const stage = document.getElementById("tree-stage");
+  function getRootMembers() {
     const selectedBranch = document.getElementById("branchFilter").value;
-    stage.innerHTML = "";
-
-    let roots = [];
     if (selectedBranch === "ALL") {
       const spouseOfBloodline = new Set(
         allMembers.filter(m => m.Father_ID || m.Mother_ID).map(m => m.Spouse_ID).filter(Boolean)
       );
       const seenRootPairs = new Set();
-      roots = allMembers.filter(m => {
+      return allMembers.filter(m => {
         if (m.Father_ID || m.Mother_ID) return false;
         if (spouseOfBloodline.has(m.ID)) return false;
         if (seenRootPairs.has(m.ID)) return false;
         if (m.Spouse_ID) seenRootPairs.add(m.Spouse_ID);
         return true;
       });
-    } else {
-      roots = allMembers.filter(m => m.Branch === selectedBranch && m.Gen === "2" && (m.Father_ID || m.Mother_ID));
     }
+    return allMembers.filter(m => m.Branch === selectedBranch && m.Gen === "2" && (m.Father_ID || m.Mother_ID));
+  }
+
+  function renderView() {
+    const stage = document.getElementById("tree-stage");
+    stage.innerHTML = "";
+    const roots = getRootMembers();
 
     if (!roots.length) {
       stage.innerHTML = `<div class="status-msg">No members found for this filter.</div>`;
       return;
     }
 
-    roots.forEach(rootPerson => {
-      stage.appendChild(buildFamilyUnit(rootPerson));
+    if (viewMode === "outline") {
+      stage.style.zoom = 1;
+      const wrap = document.createElement("div");
+      wrap.className = "outline-wrap";
+      roots.forEach(r => wrap.appendChild(buildOutlineNode(r)));
+      stage.appendChild(wrap);
+    } else {
+      stage.style.zoom = zoomLevel;
+      roots.forEach(r => stage.appendChild(buildChartUnit(r)));
+      centerChartHorizontally();
+    }
+  }
+
+  function centerChartHorizontally() {
+    const vp = document.getElementById("viewport");
+    requestAnimationFrame(() => {
+      if (vp.scrollWidth > vp.clientWidth) {
+        vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+      }
     });
   }
 
-  function buildFamilyUnit(person) {
+  /* ---------- OUTLINE VIEW BUILDER ---------- */
+  function buildOutlineNode(person) {
+    const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
+    const children = getChildrenOf(person, spouse);
+    const isCollapsed = collapsedIds.has(person.ID);
+
+    const node = document.createElement("div");
+    node.className = "outline-node";
+
+    const card = document.createElement("div");
+    card.className = "outline-card member-node";
+    card.dataset.ids = [person.ID, spouse ? spouse.ID : ""].filter(Boolean).join(",");
+    card.style.setProperty("--branch-color", getBranchColor(person.Branch));
+
+    const peopleWrap = document.createElement("div");
+    peopleWrap.className = "outline-people";
+    peopleWrap.appendChild(createOutlinePerson(person));
+
+    if (spouse) {
+      const heart = document.createElement("span");
+      heart.className = "o-heart";
+      heart.textContent = "♥";
+      peopleWrap.appendChild(heart);
+      peopleWrap.appendChild(createOutlinePerson(spouse));
+    }
+
+    card.appendChild(peopleWrap);
+
+    if (children.length > 0) {
+      const btn = document.createElement("button");
+      btn.className = "o-toggle";
+      btn.textContent = isCollapsed ? `+${children.length}` : "−";
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (collapsedIds.has(person.ID)) collapsedIds.delete(person.ID);
+        else collapsedIds.add(person.ID);
+        renderView();
+        applySearchHighlight(false);
+      };
+      card.appendChild(btn);
+    }
+
+    node.appendChild(card);
+
+    if (children.length > 0 && !isCollapsed) {
+      const kidsWrap = document.createElement("div");
+      kidsWrap.className = "outline-children";
+      children.forEach(c => kidsWrap.appendChild(buildOutlineNode(c)));
+      node.appendChild(kidsWrap);
+    }
+
+    return node;
+  }
+
+  function createOutlinePerson(m) {
+    const el = document.createElement("span");
+    el.className = "o-person";
+    el.innerHTML = `<span class="o-id">${m.ID}</span><span class="o-name">${m.Full_Name}</span>${m.Nickname ? `<span class="o-nick">"${m.Nickname}"</span>` : ""}`;
+    el.onclick = () => openModal(m);
+    return el;
+  }
+
+  /* ---------- CHART VIEW BUILDER ---------- */
+  function buildChartUnit(person) {
     const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
     const children = getChildrenOf(person, spouse);
     const isCollapsed = collapsedIds.has(person.ID);
@@ -588,32 +808,31 @@
     unit.className = "family-unit";
 
     const coupleBox = document.createElement("div");
-    coupleBox.className = "couple-box";
+    coupleBox.className = "couple-box member-node";
     coupleBox.dataset.ids = [person.ID, spouse ? spouse.ID : ""].filter(Boolean).join(",");
-    coupleBox.style.setProperty("--branch-color", BRANCH_COLORS[person.Branch] || "#8b3a1e");
+    coupleBox.style.setProperty("--branch-color", getBranchColor(person.Branch));
 
-    coupleBox.appendChild(createPersonCell(person));
+    coupleBox.appendChild(createChartCell(person));
 
     if (spouse) {
       const div = document.createElement("div");
       div.className = "spouse-divider";
       div.textContent = "♥";
       coupleBox.appendChild(div);
-      coupleBox.appendChild(createPersonCell(spouse));
+      coupleBox.appendChild(createChartCell(spouse));
     }
 
     if (children.length > 0) {
       const toggle = document.createElement("button");
       toggle.className = "toggle-btn";
       toggle.textContent = isCollapsed ? `+${children.length}` : "−";
-      toggle.title = isCollapsed ? "Expand descendants" : "Collapse descendants";
-      toggle.addEventListener("click", (e) => {
+      toggle.onclick = (e) => {
         e.stopPropagation();
         if (collapsedIds.has(person.ID)) collapsedIds.delete(person.ID);
         else collapsedIds.add(person.ID);
-        renderTree();
+        renderView();
         applySearchHighlight(false);
-      });
+      };
       coupleBox.appendChild(toggle);
     }
 
@@ -625,7 +844,7 @@
       children.forEach(child => {
         const wrapper = document.createElement("div");
         wrapper.className = "child-branch";
-        wrapper.appendChild(buildFamilyUnit(child));
+        wrapper.appendChild(buildChartUnit(child));
         row.appendChild(wrapper);
       });
       unit.appendChild(row);
@@ -634,7 +853,7 @@
     return unit;
   }
 
-  function createPersonCell(m) {
+  function createChartCell(m) {
     const cell = document.createElement("div");
     cell.className = "person-cell";
     cell.innerHTML = `
@@ -642,10 +861,11 @@
       <div class="person-name">${m.Full_Name}</div>
       ${m.Nickname ? `<div class="person-nick">"${m.Nickname}"</div>` : ""}
     `;
-    cell.addEventListener("click", () => openModal(m));
+    cell.onclick = () => openModal(m);
     return cell;
   }
 
+  /* ---------- MODAL & SEARCH ---------- */
   function openModal(m) {
     document.getElementById("mName").textContent = m.Full_Name + (m.Nickname ? ` ("${m.Nickname}")` : "");
     document.getElementById("mMeta").textContent = `ID: ${m.ID} · Generation ${m.Gen} · ${m.Branch}`;
@@ -662,7 +882,7 @@
       valid.forEach(rel => {
         const btn = document.createElement("button");
         btn.className = "rel-link";
-        btn.textContent = rel.Full_Name;
+        btn.textContent = `${rel.Full_Name} (${rel.ID})`;
         btn.onclick = () => openModal(rel);
         div.appendChild(btn);
       });
@@ -698,7 +918,7 @@
   function applySearchHighlight(scrollToActive = true) {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const nav = document.getElementById("searchNav");
-    document.querySelectorAll(".couple-box.highlight").forEach(el => el.classList.remove("highlight"));
+    document.querySelectorAll(".member-node.highlight").forEach(el => el.classList.remove("highlight"));
 
     if (!q) {
       nav.style.display = "none";
@@ -706,18 +926,28 @@
       return;
     }
 
-    const tokens = q.split(/\s+/).filter(Boolean);
-    const matchedMembers = allMembers.filter(m => {
-      const searchable = `${m.Full_Name} ${m.Nickname || ""} ${m.ID}`.toLowerCase();
-      return tokens.every(t => searchable.includes(t));
-    });
+    const isIdQuery = /^(\d+(\.\d+)*(-s)?|g[12])$/i.test(q);
+    let matchedMembers = [];
+
+    if (isIdQuery) {
+      matchedMembers = allMembers.filter(m => {
+        const id = m.ID.toLowerCase();
+        return id === q || id === `${q}-s`;
+      });
+    } else {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      matchedMembers = allMembers.filter(m => {
+        const searchable = `${m.Full_Name} ${m.Nickname || ""} ${m.ID}`.toLowerCase();
+        return tokens.every(t => searchable.includes(t));
+      });
+    }
 
     matchedMembers.forEach(expandAncestorsOf);
-    renderTree();
+    renderView();
 
     const matchedIds = new Set(matchedMembers.map(m => m.ID));
-    searchMatches = [...document.querySelectorAll(".couple-box")].filter(box =>
-      box.dataset.ids.split(",").some(id => matchedIds.has(id))
+    searchMatches = [...document.querySelectorAll(".member-node")].filter(node =>
+      node.dataset.ids.split(",").some(id => matchedIds.has(id))
     );
 
     nav.style.display = "flex";
@@ -752,26 +982,38 @@
     applySearchHighlight(true);
   };
 
+  document.getElementById("outlineModeBtn").onclick = () => {
+    viewMode = "outline";
+    syncModeButtons();
+    renderView();
+    applySearchHighlight(false);
+  };
+
+  document.getElementById("chartModeBtn").onclick = () => {
+    viewMode = "chart";
+    syncModeButtons();
+    renderView();
+    applySearchHighlight(false);
+  };
+
   document.getElementById("branchFilter").onchange = () => {
-    collapsedIds.clear();
-    renderTree();
+    if (document.getElementById("branchFilter").value === "ALL") collapseToGen2();
+    else collapsedIds.clear();
+    renderView();
   };
 
   document.getElementById("expandAllBtn").onclick = () => {
     collapsedIds.clear();
-    renderTree();
+    renderView();
   };
 
   document.getElementById("collapseBtn").onclick = () => {
-    collapsedIds.clear();
-    allMembers.forEach(m => {
-      if ((parseInt(m.Gen, 10) || 1) >= 3) collapsedIds.add(m.ID);
-    });
-    renderTree();
+    collapseToGen2();
+    renderView();
   };
 
   function setZoom(val) {
-    zoomLevel = Math.max(0.45, Math.min(1.4, val));
+    zoomLevel = Math.max(0.25, Math.min(1.4, val));
     document.getElementById("tree-stage").style.zoom = zoomLevel;
     document.getElementById("zoomReset").textContent = `${Math.round(zoomLevel * 100)}%`;
   }
