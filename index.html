@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PG D'Souza Clan — Family Tree</title>
+  <style>
+    :root {
+      --navy: #0f2537;
+      --navy-light: #18364f;
+      --gold: #c9a45c;
+      --gold-soft: #f5ebd6;
+      --cream: #faf7f2;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --branch-default: #8b3a1e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 14px 16px;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .btn-update {
+      background: var(--gold);
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      border: none;
+      cursor: pointer;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      display: flex;
+      flex: 1 1 210px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      align-items: center;
+    }
+
+    .search-wrap input {
+      border: none;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      width: 100%;
+      outline: none;
+      color: var(--text);
+    }
+
+    .search-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding-right: 4px;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .search-nav button {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 6px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    select, .tool-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(201,164,92,0.45);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    select option { color: var(--text); background: #fff; }
+
+    .zoom-group {
+      display: inline-flex;
+      border: 1px solid rgba(201,164,92,0.45);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .zoom-group button {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: none;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    #viewport {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 28px 20px 80px;
+    }
+
+    #tree-stage {
+      display: inline-block;
+      min-width: 100%;
+      text-align: center;
+      transform-origin: top left;
+    }
+
+    .status-msg {
+      max-width: 480px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 4px solid var(--gold);
+      text-align: left;
+      line-height: 1.5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .family-unit {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: top;
+    }
+
+    .children-row {
+      display: flex;
+      justify-content: center;
+      position: relative;
+      padding-top: 22px;
+    }
+
+    .children-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 2px;
+      height: 22px;
+      background: var(--line);
+    }
+
+    .child-branch {
+      position: relative;
+      padding: 22px 8px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .child-branch::before,
+    .child-branch::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 22px;
+      border-top: 2px solid var(--line);
+    }
+
+    .child-branch::before { right: 50%; }
+    .child-branch::after { left: 50%; border-left: 2px solid var(--line); }
+
+    .child-branch:first-child::before { border-top: none; }
+    .child-branch:last-child::after { border-top: none; }
+    .child-branch:only-child::before,
+    .child-branch:only-child::after { border-top: none; }
+    .child-branch:only-child::after { border-left: 2px solid var(--line); }
+
+    .couple-box {
+      display: inline-flex;
+      align-items: stretch;
+      background: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(15, 37, 55, 0.08);
+      border: 1.5px solid #e2e8f0;
+      border-top: 4px solid var(--branch-color, var(--branch-default));
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .couple-box.highlight {
+      outline: 3px solid #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .person-cell {
+      padding: 8px 11px;
+      min-width: 112px;
+      max-width: 148px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .person-cell:hover { background: rgba(201, 164, 92, 0.08); }
+
+    .spouse-divider {
+      display: flex;
+      align-items: center;
+      color: var(--gold);
+      font-size: 0.75rem;
+      padding: 0 2px;
+      border-left: 1px dashed #e2e8f0;
+      border-right: 1px dashed #e2e8f0;
+      background: #fcfaf6;
+    }
+
+    .id-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .person-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .person-nick {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-style: italic;
+    }
+
+    .toggle-btn {
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      cursor: pointer;
+      z-index: 5;
+      line-height: 1.3;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 37, 55, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 14px;
+      padding: 20px;
+      border-top: 5px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .modal-card h2 { font-size: 1.1rem; color: var(--navy); }
+    .modal-meta { font-size: 0.8rem; color: var(--muted); margin: 4px 0 14px; }
+    .rel-row { margin-bottom: 10px; font-size: 0.86rem; }
+    .rel-label { font-weight: 700; color: var(--navy); display: block; font-size: 0.75rem; text-transform: uppercase; }
+    .rel-link {
+      display: inline-block;
+      margin: 4px 6px 0 0;
+      padding: 4px 9px;
+      background: var(--gold-soft);
+      color: var(--navy);
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .modal-close {
+      margin-top: 14px;
+      width: 100%;
+      padding: 9px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-group">
+      <h1>PG D'SOUZA CLAN</h1>
+      <p id="stats">Loading family tree…</p>
+    </div>
+    <button class="btn-update" id="updateBtn">+ Add / Update</button>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="search" id="searchInput" placeholder="Search name, nickname, or ID…" />
+      <div class="search-nav" id="searchNav" style="display:none;">
+        <span id="matchCount">0/0</span>
+        <button id="prevMatch" title="Previous">‹</button>
+        <button id="nextMatch" title="Next">›</button>
+      </div>
+    </div>
+
+    <select id="branchFilter">
+      <option value="ALL">All Branches</option>
+    </select>
+
+    <button class="tool-btn" id="expandAllBtn">Expand All</button>
+    <button class="tool-btn" id="collapseBtn">Gen 1–3</button>
+
+    <div class="zoom-group">
+      <button id="zoomOut">−</button>
+      <button id="zoomReset">100%</button>
+      <button id="zoomIn">+</button>
+    </div>
+  </div>
+</header>
+
+<div id="viewport">
+  <div id="tree-stage">
+    <div class="status-msg">Connecting to Google Sheet…</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal-card">
+    <h2 id="mName"></h2>
+    <div class="modal-meta" id="mMeta"></div>
+    <div id="mBody"></div>
+    <button class="modal-close" id="mClose">Close</button>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. PASTE YOUR PUBLISHED GOOGLE SHEET CSV URL BELOW
+  // =========================================================================
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQXHB14Gr8Vm-CaCXo-3tNBSC_4cDKNlY-tzZls0q7ePWRKd7wJbk1n38IqHHFf0WswXfkJdI3_3Oh/pubhtml";
+
+  // 2. PASTE YOUR GOOGLE FORM URL BELOW (we will set this up in the next step)
+  const UPDATE_FORM_URL = "";
+  // =========================================================================
+
+  const BRANCH_COLORS = {
+    "Root": "#0f2537",
+    "I - Matilda": "#8b3a1e",
+    "II - Victor": "#1d4ed8",
+    "III - Gerald": "#047857",
+    "IV - Mary": "#7c3aed",
+    "V - Muriel": "#b45309",
+    "VI - Terence": "#be123c",
+    "VII - Irene": "#0f766e",
+    "VIII - Octavia": "#4338ca",
+    "IX - Xavier": "#9a3412",
+    "X - Augustine": "#15803d",
+    "XI - Anthony": "#6d28d9",
+    "XII - Joseph": "#0369a1",
+    "XIII - Alphonse": "#a21caf",
+    "XIV - Corinne": "#c2410c",
+    "XV - Noel": "#1e40af",
+    "XVI - Louise": "#86198f",
+    "XVII - Blanche": "#374151"
+  };
+
+  let allMembers = [];
+  let byId = new Map();
+  let collapsedIds = new Set();
+  let searchMatches = [];
+  let activeMatchIdx = 0;
+  let zoomLevel = 1;
+
+  document.getElementById("updateBtn").addEventListener("click", () => {
+    if (UPDATE_FORM_URL) {
+      window.open(UPDATE_FORM_URL, "_blank");
+    } else {
+      alert("Google Form link not connected yet! Once you create your update form, paste its URL into UPDATE_FORM_URL in index.html.");
+    }
+  });
+
+  function resolveSheetUrl(raw) {
+    const url = raw.trim();
+    if (!url || url.includes("PASTE_YOUR_")) return "";
+    if (url.includes("/pub?") && url.includes("output=csv")) return url;
+    const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    if (match) {
+      return `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv&sheet=Members`;
+    }
+    return url;
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+        else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+          if (ch === "\r") i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== "")) rows.push(row);
+          row = []; cell = "";
+        } else { cell += ch; }
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell.trim());
+      if (row.some(v => v !== "")) rows.push(row);
+    }
+    return rows;
+  }
+
+  async function init() {
+    const csvUrl = resolveSheetUrl(SHEET_CSV_URL);
+    const stage = document.getElementById("tree-stage");
+
+    if (!csvUrl) {
+      stage.innerHTML = `<div class="status-msg"><strong>Almost ready!</strong><br>Open <code>index.html</code> on GitHub and paste your published Google Sheet CSV link into <code>SHEET_CSV_URL</code>.</div>`;
+      return;
+    }
+
+    try {
+      const res = await fetch(csvUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const csvText = await res.text();
+      const rows = parseCSV(csvText);
+      const headers = rows[0].map(h => h.trim());
+
+      allMembers = rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+        return obj;
+      }).filter(m => m.ID && m.Full_Name);
+
+      byId = new Map(allMembers.map(m => [m.ID, m]));
+
+      const maxGen = Math.max(...allMembers.map(m => parseInt(m.Gen, 10) || 1));
+      document.getElementById("stats").textContent = `${allMembers.length} Members · ${maxGen} Generations`;
+
+      populateBranchFilter();
+      renderTree();
+    } catch (err) {
+      stage.innerHTML = `<div class="status-msg"><strong>Could not load Google Sheet</strong><br>Make sure you used <em>File → Share → Publish to web → Members → CSV</em>.<br><small>${err.message}</small></div>`;
+    }
+  }
+
+  function populateBranchFilter() {
+    const select = document.getElementById("branchFilter");
+    const branches = [...new Set(allMembers.map(m => m.Branch).filter(b => b && b !== "Root"))];
+    branches.forEach(b => {
+      const opt = document.createElement("option");
+      opt.value = b;
+      opt.textContent = `Branch ${b}`;
+      select.appendChild(opt);
+    });
+  }
+
+  function getChildrenOf(person, spouse) {
+    const parentIds = new Set([person.ID]);
+    if (spouse) parentIds.add(spouse.ID);
+    return allMembers.filter(m =>
+      (m.Father_ID && parentIds.has(m.Father_ID)) ||
+      (m.Mother_ID && parentIds.has(m.Mother_ID))
+    );
+  }
+
+  function renderTree() {
+    const stage = document.getElementById("tree-stage");
+    const selectedBranch = document.getElementById("branchFilter").value;
+    stage.innerHTML = "";
+
+    let roots = [];
+    if (selectedBranch === "ALL") {
+      const spouseOfBloodline = new Set(
+        allMembers.filter(m => m.Father_ID || m.Mother_ID).map(m => m.Spouse_ID).filter(Boolean)
+      );
+      const seenRootPairs = new Set();
+      roots = allMembers.filter(m => {
+        if (m.Father_ID || m.Mother_ID) return false;
+        if (spouseOfBloodline.has(m.ID)) return false;
+        if (seenRootPairs.has(m.ID)) return false;
+        if (m.Spouse_ID) seenRootPairs.add(m.Spouse_ID);
+        return true;
+      });
+    } else {
+      roots = allMembers.filter(m => m.Branch === selectedBranch && m.Gen === "2" && (m.Father_ID || m.Mother_ID));
+    }
+
+    if (!roots.length) {
+      stage.innerHTML = `<div class="status-msg">No members found for this filter.</div>`;
+      return;
+    }
+
+    roots.forEach(rootPerson => {
+      stage.appendChild(buildFamilyUnit(rootPerson));
+    });
+  }
+
+  function buildFamilyUnit(person) {
+    const spouse = person.Spouse_ID ? byId.get(person.Spouse_ID) : null;
+    const children = getChildrenOf(person, spouse);
+    const isCollapsed = collapsedIds.has(person.ID);
+
+    const unit = document.createElement("div");
+    unit.className = "family-unit";
+
+    const coupleBox = document.createElement("div");
+    coupleBox.className = "couple-box";
+    coupleBox.dataset.ids = [person.ID, spouse ? spouse.ID : ""].filter(Boolean).join(",");
+    coupleBox.style.setProperty("--branch-color", BRANCH_COLORS[person.Branch] || "#8b3a1e");
+
+    coupleBox.appendChild(createPersonCell(person));
+
+    if (spouse) {
+      const div = document.createElement("div");
+      div.className = "spouse-divider";
+      div.textContent = "♥";
+      coupleBox.appendChild(div);
+      coupleBox.appendChild(createPersonCell(spouse));
+    }
+
+    if (children.length > 0) {
+      const toggle = document.createElement("button");
+      toggle.className = "toggle-btn";
+      toggle.textContent = isCollapsed ? `+${children.length}` : "−";
+      toggle.title = isCollapsed ? "Expand descendants" : "Collapse descendants";
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (collapsedIds.has(person.ID)) collapsedIds.delete(person.ID);
+        else collapsedIds.add(person.ID);
+        renderTree();
+        applySearchHighlight(false);
+      });
+      coupleBox.appendChild(toggle);
+    }
+
+    unit.appendChild(coupleBox);
+
+    if (children.length > 0 && !isCollapsed) {
+      const row = document.createElement("div");
+      row.className = "children-row";
+      children.forEach(child => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "child-branch";
+        wrapper.appendChild(buildFamilyUnit(child));
+        row.appendChild(wrapper);
+      });
+      unit.appendChild(row);
+    }
+
+    return unit;
+  }
+
+  function createPersonCell(m) {
+    const cell = document.createElement("div");
+    cell.className = "person-cell";
+    cell.innerHTML = `
+      <div class="id-badge">${m.ID}</div>
+      <div class="person-name">${m.Full_Name}</div>
+      ${m.Nickname ? `<div class="person-nick">"${m.Nickname}"</div>` : ""}
+    `;
+    cell.addEventListener("click", () => openModal(m));
+    return cell;
+  }
+
+  function openModal(m) {
+    document.getElementById("mName").textContent = m.Full_Name + (m.Nickname ? ` ("${m.Nickname}")` : "");
+    document.getElementById("mMeta").textContent = `ID: ${m.ID} · Generation ${m.Gen} · ${m.Branch}`;
+
+    const body = document.getElementById("mBody");
+    body.innerHTML = "";
+
+    const addRelSection = (label, ids) => {
+      const valid = ids.map(id => byId.get(id)).filter(Boolean);
+      if (!valid.length) return;
+      const div = document.createElement("div");
+      div.className = "rel-row";
+      div.innerHTML = `<span class="rel-label">${label}</span>`;
+      valid.forEach(rel => {
+        const btn = document.createElement("button");
+        btn.className = "rel-link";
+        btn.textContent = rel.Full_Name;
+        btn.onclick = () => openModal(rel);
+        div.appendChild(btn);
+      });
+      body.appendChild(div);
+    };
+
+    addRelSection("Parents", [m.Father_ID, m.Mother_ID]);
+    addRelSection("Spouse", [m.Spouse_ID]);
+    const spouse = m.Spouse_ID ? byId.get(m.Spouse_ID) : null;
+    addRelSection("Children", getChildrenOf(m, spouse).map(c => c.ID));
+
+    document.getElementById("modal").classList.add("open");
+  }
+
+  document.getElementById("mClose").onclick = () => document.getElementById("modal").classList.remove("open");
+  document.getElementById("modal").onclick = (e) => {
+    if (e.target.id === "modal") e.target.classList.remove("open");
+  };
+
+  function expandAncestorsOf(member) {
+    let curr = member;
+    const guard = new Set();
+    while (curr && !guard.has(curr.ID)) {
+      guard.add(curr.ID);
+      const parent = byId.get(curr.Father_ID) || byId.get(curr.Mother_ID);
+      if (!parent) break;
+      collapsedIds.delete(parent.ID);
+      if (parent.Spouse_ID) collapsedIds.delete(parent.Spouse_ID);
+      curr = parent;
+    }
+  }
+
+  function applySearchHighlight(scrollToActive = true) {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const nav = document.getElementById("searchNav");
+    document.querySelectorAll(".couple-box.highlight").forEach(el => el.classList.remove("highlight"));
+
+    if (!q) {
+      nav.style.display = "none";
+      searchMatches = [];
+      return;
+    }
+
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matchedMembers = allMembers.filter(m => {
+      const searchable = `${m.Full_Name} ${m.Nickname || ""} ${m.ID}`.toLowerCase();
+      return tokens.every(t => searchable.includes(t));
+    });
+
+    matchedMembers.forEach(expandAncestorsOf);
+    renderTree();
+
+    const matchedIds = new Set(matchedMembers.map(m => m.ID));
+    searchMatches = [...document.querySelectorAll(".couple-box")].filter(box =>
+      box.dataset.ids.split(",").some(id => matchedIds.has(id))
+    );
+
+    nav.style.display = "flex";
+    if (!searchMatches.length) {
+      document.getElementById("matchCount").textContent = "0/0";
+      return;
+    }
+
+    activeMatchIdx = Math.min(activeMatchIdx, searchMatches.length - 1);
+    searchMatches.forEach(el => el.classList.add("highlight"));
+    document.getElementById("matchCount").textContent = `${activeMatchIdx + 1}/${searchMatches.length}`;
+
+    if (scrollToActive) {
+      searchMatches[activeMatchIdx].scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    }
+  }
+
+  document.getElementById("searchInput").addEventListener("input", () => {
+    activeMatchIdx = 0;
+    applySearchHighlight(true);
+  });
+
+  document.getElementById("nextMatch").onclick = () => {
+    if (!searchMatches.length) return;
+    activeMatchIdx = (activeMatchIdx + 1) % searchMatches.length;
+    applySearchHighlight(true);
+  };
+
+  document.getElementById("prevMatch").onclick = () => {
+    if (!searchMatches.length) return;
+    activeMatchIdx = (activeMatchIdx - 1 + searchMatches.length) % searchMatches.length;
+    applySearchHighlight(true);
+  };
+
+  document.getElementById("branchFilter").onchange = () => {
+    collapsedIds.clear();
+    renderTree();
+  };
+
+  document.getElementById("expandAllBtn").onclick = () => {
+    collapsedIds.clear();
+    renderTree();
+  };
+
+  document.getElementById("collapseBtn").onclick = () => {
+    collapsedIds.clear();
+    allMembers.forEach(m => {
+      if ((parseInt(m.Gen, 10) || 1) >= 3) collapsedIds.add(m.ID);
+    });
+    renderTree();
+  };
+
+  function setZoom(val) {
+    zoomLevel = Math.max(0.45, Math.min(1.4, val));
+    document.getElementById("tree-stage").style.zoom = zoomLevel;
+    document.getElementById("zoomReset").textContent = `${Math.round(zoomLevel * 100)}%`;
+  }
+
+  document.getElementById("zoomIn").onclick = () => setZoom(zoomLevel + 0.15);
+  document.getElementById("zoomOut").onclick = () => setZoom(zoomLevel - 0.15);
+  document.getElementById("zoomReset").onclick = () => setZoom(1);
+
+  init();
+</script>
+</body>
+</html>
