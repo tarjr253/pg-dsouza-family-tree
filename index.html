@@ -1028,12 +1028,8 @@
       } else {
         if (ch === '"') { inQuotes = true; }
         else if (ch === ",") { row.push(cell.trim()); cell = ""; }
-        else if (ch === "
-" || (ch === "
-" && next === "
-")) {
-          if (ch === "
-") i++;
+        else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+          if (ch === "\r") i++;
           row.push(cell.trim());
           if (row.some(v => v !== "")) rows.push(row);
           row = []; cell = "";
